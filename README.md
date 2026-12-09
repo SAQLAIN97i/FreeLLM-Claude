@@ -10,6 +10,7 @@ Independent container workspace intended to run alongside MausBot. It installs H
 - OpenCode server bound to host loopback (127.0.0.1) with required password.
 - An authenticated OpenCode server health check, startup scripts, and GitHub Actions validation.
 - No provider keys or Telegram tokens committed.
+- Pinned ECC installer for compatible Hermes and OpenCode adapters.
 
 ## Requirements
 - Linux host with Docker Engine and Docker Compose plugin.
@@ -19,7 +20,7 @@ Independent container workspace intended to run alongside MausBot. It installs H
 
 ## Quick start
 
-The guided setup creates a local `.env` with a random OpenCode password if one does not exist, builds the image, starts the password-protected OpenCode server, checks its health, and opens the Hermes/OpenCode CLI workspace.
+The guided setup creates private local credentials in `.env`, builds and starts OpenCode and the authenticated MausBot bridge, then installs pinned ECC minimal adapters for Hermes and OpenCode. ECC source defaults to the reviewed `v2.2.0` tag; set `ECC_REF` deliberately to change it.
 
 ```bash
 git clone https://github.com/SAQLAIN97i/FreeLLM-Claude.git
@@ -29,12 +30,14 @@ cd FreeLLM-Claude
 
 To verify later, run `./scripts/verify-runtime.sh`. To open only the CLI workspace, run `./scripts/start-shell.sh`.
 
-Inside the container:
+Inside the container, provider authentication remains a separate user-authorized step:
 ```bash
 mausbot-agent-check
 hermes setup
 opencode auth login
 ```
+
+ECC adapter installation runs automatically during guided setup. It installs the minimal Hermes adapter and builds/installs the minimal OpenCode adapter. It does not silently enable hooks, configure model providers, or claim full feature parity.
 
 Choose a provider/model in each CLI. Some providers require an account, subscription, or API key; do not assume a free tier is available. The Hermes and OpenCode configuration volumes persist across container restarts. To retrieve the local OpenCode server password, read the `OPENCODE_PASSWORD` value from your private `.env` file; never paste it into public chats or commit it.
 
@@ -56,7 +59,7 @@ Stop with `docker compose --profile server down`.
 Docker named volumes retain Hermes and OpenCode configuration/data. The workspace is mounted from ./workspace. Back up volumes before upgrades or destructive maintenance.
 
 ## MausBot integration status
-The integrations/mausbot directory is a design boundary only. A live adapter, Telegram bridge, shared queue, and agent-to-agent execution are NOT implemented or tested yet.
+The integrations/mausbot directory contains an authenticated task-intake MVP. Live MausBot runtime wiring, Telegram integration, shared agent execution, and end-to-end agent-to-agent orchestration are NOT implemented or tested yet.
 
 
 ## MausBot task bridge (MVP)
