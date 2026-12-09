@@ -58,6 +58,17 @@ Docker named volumes retain Hermes and OpenCode configuration/data. The workspac
 ## MausBot integration status
 The integrations/mausbot directory is a design boundary only. A live adapter, Telegram bridge, shared queue, and agent-to-agent execution are NOT implemented or tested yet.
 
+
+## MausBot task bridge (MVP)
+An optional authenticated task-intake service is included. It stores tasks in SQLite, supports status lookup, and requires explicit approval before marking a task approved. It does **not** execute agents yet; live MausBot wiring and safe execution workers remain pending.
+
+The guided setup generates a private `MAUSBOT_BRIDGE_TOKEN` in `.env`. Start the isolated loopback-only bridge with:
+```bash
+docker compose --profile bridge up -d --build mausbot-bridge
+docker compose --profile bridge ps
+```
+The API is available on `127.0.0.1:8787`. See [bridge API and safety boundary](integrations/mausbot/README.md). Never publish the bearer token or expose this service publicly.
+
 ## Security
 - Never commit .env, API keys, Telegram bot tokens, passwords, session databases, or provider credentials.
 - Mount only workspace files the agents are allowed to modify.
