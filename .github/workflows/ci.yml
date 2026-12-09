@@ -16,7 +16,9 @@ jobs:
         run: |
           set -euo pipefail
           bash -n scripts/check.sh scripts/start-shell.sh scripts/start-opencode-server.sh scripts/setup.sh scripts/verify-runtime.sh
-          test -f .env.example\n          test -x scripts/setup.sh\n          test -x scripts/verify-runtime.sh
+          test -f .env.example
+          test -x scripts/setup.sh
+          test -x scripts/verify-runtime.sh
           ! grep -R --exclude='.env.example' -E '(sk-[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{20,})' .
       - name: Validate Compose configuration
         run: OPENCODE_PASSWORD=ci-only-placeholder-password docker compose --profile shell config -q
