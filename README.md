@@ -63,7 +63,7 @@ The integrations/mausbot directory contains an authenticated task-intake MVP. Li
 
 
 ## MausBot task bridge (MVP)
-An optional authenticated task-intake service is included. It stores tasks in SQLite, supports status lookup, and requires explicit approval before marking a task approved. It does **not** execute agents yet; live MausBot wiring and safe execution workers remain pending.
+An authenticated task-intake service is included and started by guided setup. It stores tasks in SQLite, supports status lookup, and requires explicit approval before marking a task approved. It does **not** execute agents yet; live MausBot wiring and safe execution workers remain pending.
 
 The guided setup generates a private `MAUSBOT_BRIDGE_TOKEN` in `.env`. Start the isolated loopback-only bridge with:
 ```bash
