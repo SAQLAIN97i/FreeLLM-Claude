@@ -15,7 +15,16 @@ echo "== Free Claude Code proxy =="
 fcc_health="$(docker compose --profile fcc ps --format '{{.Health}}' free-claude-code)"
 [[ "$fcc_health" == "healthy" ]] || { echo "Free Claude Code proxy is not healthy: $fcc_health" >&2; docker compose --profile fcc logs --tail=80 free-claude-code; exit 1; }
 docker compose --profile fcc exec -T free-claude-code python -c 'import urllib.request; urllib.request.urlopen("http://127.0.0.1:8082/openapi.json", timeout=5)'
-docker compose --profile fcc exec -T free-claude-code python -c 'import urllib.error,urllib.request; r=urllib.request.Request("http://127.0.0.1:8082/v1/messages",data=b"{}",headers={"Content-Type":"application/json"},method="POST"); exec("try:\\n urllib.request.urlopen(r,timeout=5)\\n raise SystemExit(1)\\nexcept urllib.error.HTTPError as e:\\n assert e.code == 401, e.code")'
+docker compose --profile fcc exec -T free-claude-code python -c '
+import urllib.error, urllib.request
+r = urllib.request.Request("http://127.0.0.1:8082/v1/messages", data=b"{}", headers={"Content-Type":"application/json"}, method="POST")
+try:
+    urllib.request.urlopen(r, timeout=5)
+except urllib.error.HTTPError as e:
+    assert e.code == 401, e.code
+else:
+    raise SystemExit("FCC accepted an unauthenticated generation request")
+'
 echo "FCC health and unauthenticated-request rejection passed."
 
 echo "== MausBot bridge =="
