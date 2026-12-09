@@ -22,3 +22,5 @@ jobs:
         run: OPENCODE_PASSWORD=ci-only-placeholder-password docker compose --profile shell config -q
       - name: Build container image
         run: docker build --pull -t mausbot-freellm:ci .
+      - name: Smoke-test installed agent CLIs
+        run: docker run --rm --entrypoint /usr/local/bin/mausbot-agent-check mausbot-freellm:ci
