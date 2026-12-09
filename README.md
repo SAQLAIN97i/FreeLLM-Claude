@@ -18,14 +18,16 @@ Independent container workspace intended to run alongside MausBot. It installs H
 - Free model tiers and anonymous endpoints can change, impose limits, or require accounts. No free inference endpoint is bundled.
 
 ## Quick start
+
+The guided setup creates a local `.env` with a random OpenCode password if one does not exist, builds the image, starts the password-protected OpenCode server, checks its health, and opens the Hermes/OpenCode CLI workspace.
+
 ```bash
 git clone https://github.com/SAQLAIN97i/FreeLLM-Claude.git
 cd FreeLLM-Claude
-cp .env.example .env
-# Set OPENCODE_PASSWORD to a long unique value.
-docker compose --profile shell build
-docker compose --profile shell run --rm agent bash
+./scripts/setup.sh
 ```
+
+To verify later, run `./scripts/verify-runtime.sh`. To open only the CLI workspace, run `./scripts/start-shell.sh`.
 
 Inside the container:
 ```bash
