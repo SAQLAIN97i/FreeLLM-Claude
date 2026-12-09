@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+secrets/
+data/
+workspace/*
+!workspace/.gitkeep
+.hermes/
+.opencode/
+*.log
+__pycache__/
+.DS_Store
