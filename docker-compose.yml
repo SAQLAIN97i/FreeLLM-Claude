@@ -73,6 +73,7 @@ services:
       ANTHROPIC_AUTH_TOKEN: ${FCC_PROXY_TOKEN:-}
       NVIDIA_NIM_API_KEY: ${FCC_NVIDIA_NIM_API_KEYS:-}
       OPENROUTER_API_KEY: ${FCC_OPENROUTER_API_KEYS:-}
+      OLLAMA_BASE_URL: http://ollama:11434
     volumes:
       - fcc_data:/home/fcc/.fcc
     ports:
