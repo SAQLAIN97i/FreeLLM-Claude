@@ -1,0 +1,26 @@
+# Separate upstream service: Python 3.14.10 is required by Free Claude Code.
+FROM python:3.14.10-slim-bookworm
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    HOME=/home/fcc \
+    UV_LINK_MODE=copy \
+    UV_COMPILE_BYTECODE=1
+
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl git build-essential && rm -rf /var/lib/apt/lists/* \
+    && useradd --create-home --shell /bin/bash fcc
+
+RUN pip install --no-cache-dir "uv==0.13.7"
+
+WORKDIR /opt/free-claude-code
+ARG FCC_COMMIT=c75de5aef096828c8f7bf93b3155c9942cb279a0
+RUN git init . \
+    && git remote add origin https://github.com/Alishahryar1/free-claude-code.git \
+    && git fetch --depth 1 origin "${FCC_COMMIT}" \
+    && git checkout --detach FETCH_HEAD \
+    && uv sync --no-dev --frozen \
+    && chown -R fcc:fcc /opt/free-claude-code /home/fcc
+
+USER fcc
+EXPOSE 8082
+CMD ["/opt/free-claude-code/.venv/bin/fcc-server"]
