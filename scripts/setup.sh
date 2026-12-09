@@ -2,35 +2,34 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-for cmd in docker; do
-  command -v "$cmd" >/dev/null 2>&1 || {
-    echo "Missing required command: $cmd (install Docker Engine and Compose plugin first)." >&2
-    exit 1
-  }
-done
+command -v docker >/dev/null 2>&1 || { echo "Missing Docker. Install Docker Engine and the Compose plugin first." >&2; exit 1; }
 docker compose version >/dev/null
-docker info >/dev/null 2>&1 || {
-  echo "Docker daemon is not reachable. Start Docker and run this script again." >&2
-  exit 1
+docker info >/dev/null 2>&1 || { echo "Docker daemon is not reachable. Start Docker and retry." >&2; exit 1; }
+
+umask 077
+touch .env
+chmod 600 .env
+random_secret() {
+  if command -v openssl >/dev/null 2>&1; then openssl rand -hex 32
+  else python3 -c 'import secrets; print(secrets.token_hex(32))'
+  fi
 }
-
-if [[ ! -f .env ]]; then
-  if command -v openssl >/dev/null 2>&1; then
-    password="$(openssl rand -hex 32)"
-  else
-    password="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+ensure_env() {
+  local key="$1" value="$2"
+  if ! grep -qE "^\${key}=" .env; then
+    printf '%s=%s\n' "$key" "$value" >> .env
+    echo "Generated private $key in .env."
   fi
-  umask 077
-  printf 'OPENCODE_PASSWORD=%s\nOPENCODE_PORT=4096\n' "$password" > .env
-  echo "Created .env with a random OpenCode password (kept local; do not share it)."
-fi
+}
+ensure_env OPENCODE_PASSWORD "$(random_secret)"
+ensure_env OPENCODE_PORT "4096"
+ensure_env MAUSBOT_BRIDGE_TOKEN "$(random_secret)"
+ensure_env MAUSBOT_BRIDGE_PORT "8787"
 
-if ! grep -Eq '^MAUSBOT_BRIDGE_TOKEN=.{32,}
-  echo "Set OPENCODE_PASSWORD to at least 20 characters in .env, then rerun." >&2
-  exit 1
-fi
+grep -Eq '^OPENCODE_PASSWORD=.{20,}$' .env || { echo "OPENCODE_PASSWORD must contain at least 20 characters." >&2; exit 1; }
+grep -Eq '^MAUSBOT_BRIDGE_TOKEN=.{32,}$' .env || { echo "MAUSBOT_BRIDGE_TOKEN must contain at least 32 characters." >&2; exit 1; }
 
-echo "Building and starting the OpenCode server..."
+echo "Building and starting the password-protected OpenCode server..."
 docker compose --profile server up -d --build opencode
 
 echo "Waiting for OpenCode health check..."
@@ -39,7 +38,7 @@ for _ in $(seq 1 60); do
   state="$(docker compose --profile server ps --format '{{.Health}}' opencode 2>/dev/null || true)"
   if [[ "$state" == "healthy" ]]; then
     healthy=true
-    echo "OpenCode server is healthy at http://127.0.0.1:$(sed -n 's/^OPENCODE_PORT=//p' .env | tail -n1)"
+    echo "OpenCode server is healthy on loopback port $(sed -n 's/^OPENCODE_PORT=//p' .env | tail -n1)."
     break
   fi
   if [[ "$state" == "unhealthy" ]]; then
@@ -55,89 +54,16 @@ if [[ "$healthy" != true ]]; then
   exit 1
 fi
 
-./scripts/verify-runtime.sh --server-only
+echo "Starting the authenticated MausBot task-intake bridge..."
+docker compose --profile bridge up -d --build mausbot-bridge
 
-echo
-echo "Opening the agent workspace. Run 'hermes setup' inside to configure a model provider."
-docker compose --profile shell run --rm agent bash
- .env; then
-  if command -v openssl >/dev/null 2>&1; then
-    bridge_token="$(openssl rand -hex 32)"
-  else
-    bridge_token="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
-  fi
-  printf 'MAUSBOT_BRIDGE_TOKEN=%s\\n' "$bridge_token" >> .env
-  chmod 600 .env
-  echo "Generated a private MausBot bridge token in .env."
-fi
-
-if ! grep -Eq '^OPENCODE_PASSWORD=.{20,}
-  echo "Set OPENCODE_PASSWORD to at least 20 characters in .env, then rerun." >&2
-  exit 1
-fi
-
-echo "Building and starting the OpenCode server..."
-docker compose --profile server up -d --build opencode
-
-echo "Waiting for OpenCode health check..."
-healthy=false
-for _ in $(seq 1 60); do
-  state="$(docker compose --profile server ps --format '{{.Health}}' opencode 2>/dev/null || true)"
-  if [[ "$state" == "healthy" ]]; then
-    healthy=true
-    echo "OpenCode server is healthy at http://127.0.0.1:$(sed -n 's/^OPENCODE_PORT=//p' .env | tail -n1)"
-    break
-  fi
-  if [[ "$state" == "unhealthy" ]]; then
-    docker compose --profile server logs --tail=100 opencode
-    echo "OpenCode health check failed." >&2
-    exit 1
-  fi
-  sleep 2
-done
-if [[ "$healthy" != true ]]; then
-  docker compose --profile server logs --tail=100 opencode
-  echo "OpenCode did not become healthy within 120 seconds." >&2
-  exit 1
-fi
+echo "Installing ECC's compatible Hermes and OpenCode components..."
+docker compose --profile shell run --rm agent /usr/local/bin/mausbot-ecc-install
 
 ./scripts/verify-runtime.sh --server-only
 
 echo
-echo "Opening the agent workspace. Run 'hermes setup' inside to configure a model provider."
-docker compose --profile shell run --rm agent bash
- .env; then
-  echo "Set OPENCODE_PASSWORD to at least 20 characters in .env, then rerun." >&2
-  exit 1
-fi
-
-echo "Building and starting the OpenCode server..."
-docker compose --profile server up -d --build opencode
-
-echo "Waiting for OpenCode health check..."
-healthy=false
-for _ in $(seq 1 60); do
-  state="$(docker compose --profile server ps --format '{{.Health}}' opencode 2>/dev/null || true)"
-  if [[ "$state" == "healthy" ]]; then
-    healthy=true
-    echo "OpenCode server is healthy at http://127.0.0.1:$(sed -n 's/^OPENCODE_PORT=//p' .env | tail -n1)"
-    break
-  fi
-  if [[ "$state" == "unhealthy" ]]; then
-    docker compose --profile server logs --tail=100 opencode
-    echo "OpenCode health check failed." >&2
-    exit 1
-  fi
-  sleep 2
-done
-if [[ "$healthy" != true ]]; then
-  docker compose --profile server logs --tail=100 opencode
-  echo "OpenCode did not become healthy within 120 seconds." >&2
-  exit 1
-fi
-
-./scripts/verify-runtime.sh --server-only
-
-echo
-echo "Opening the agent workspace. Run 'hermes setup' inside to configure a model provider."
-docker compose --profile shell run --rm agent bash
+echo "Setup complete: OpenCode server, MausBot bridge, and ECC adapters are installed."
+echo "OpenCode: http://127.0.0.1:$(sed -n 's/^OPENCODE_PORT=//p' .env | tail -n1)"
+echo "MausBot bridge: http://127.0.0.1:$(sed -n 's/^MAUSBOT_BRIDGE_PORT=//p' .env | tail -n1)"
+echo "Provider sign-in/model selection is still required inside Hermes/OpenCode."
