@@ -19,8 +19,6 @@ services:
       ANTHROPIC_BASE_URL: http://free-claude-code:8082
       ANTHROPIC_API_KEY: ${FCC_PROXY_TOKEN:-}
       OPENCODE_CONFIG: /etc/opencode/fcc.json
-    volumes:
-      - ./config/opencode-fcc.json:/etc/opencode/fcc.json:ro
     command: ["bash"]
     security_opt:
       - no-new-privileges:true
