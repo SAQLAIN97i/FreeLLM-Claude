@@ -9,7 +9,8 @@ Independent container workspace intended to run alongside MausBot. It installs H
 - Non-root agent user, persistent config/data volumes, and mounted workspace.
 - OpenCode server bound to host loopback (127.0.0.1) with required password.
 - An authenticated OpenCode server health check, startup scripts, and GitHub Actions validation.
-- No provider keys or Telegram tokens committed.\n- Separate FCC proxy service with API-key arrays, provider fallback support, bearer authentication, loopback-only host binding and persistent config.
+- No provider keys or Telegram tokens committed.
+- Separate FCC proxy service with API-key arrays, provider fallback support, bearer authentication, loopback-only host binding and persistent config.
 - Pinned ECC installer for compatible Hermes and OpenCode adapters.
 
 ## Requirements
