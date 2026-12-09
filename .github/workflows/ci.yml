@@ -30,6 +30,7 @@ jobs:
           OPENCODE_PASSWORD=ci-only-placeholder-password docker compose --profile shell config -q
           OPENCODE_PASSWORD=ci-only-placeholder-password FCC_PROXY_TOKEN=ci-only-placeholder-token docker compose --profile server config -q
           OPENCODE_PASSWORD=ci-only-placeholder-password FCC_PROXY_TOKEN=ci-only-placeholder-token docker compose --profile fcc config -q
+          OPENCODE_PASSWORD=ci-only-placeholder-password FCC_PROXY_TOKEN=ci-only-placeholder-token docker compose --profile ollama config -q
       - name: Build container image
         run: docker build --pull -t mausbot-freellm:ci .
       - name: Smoke-test installed agent CLIs and FCC config
