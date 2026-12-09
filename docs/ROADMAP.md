@@ -5,7 +5,8 @@
 - [x] Persistent config/data volumes
 - [x] Loopback-only OpenCode server profile and required password
 - [x] Secret-safe template and ignore rules
-- [x] CI workflow\n- [x] Guided local setup and runtime verification scripts
+- [x] CI workflow
+- [x] Guided local setup and runtime verification scripts
 
 ## M1 — Runtime validation (requires a Docker host)
 - [ ] Build image on intended host (guided script provided)
