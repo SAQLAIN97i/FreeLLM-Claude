@@ -19,6 +19,6 @@ jobs:
           test -f .env.example
           ! grep -R --exclude='.env.example' -E '(sk-[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{20,})' .
       - name: Validate Compose configuration
-        run: docker compose --profile shell config -q
+        run: OPENCODE_PASSWORD=ci-only-placeholder-password docker compose --profile shell config -q
       - name: Build container image
         run: docker build --pull -t mausbot-freellm:ci .
