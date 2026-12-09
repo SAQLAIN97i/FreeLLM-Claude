@@ -32,10 +32,11 @@ To verify later, run `./scripts/verify-runtime.sh`. To open only the CLI workspa
 Inside the container:
 ```bash
 mausbot-agent-check
-hermes --help
-opencode --help
 hermes setup
+opencode auth login
 ```
+
+Choose a provider/model in each CLI. Some providers require an account, subscription, or API key; do not assume a free tier is available. The Hermes and OpenCode configuration volumes persist across container restarts. To retrieve the local OpenCode server password, read the `OPENCODE_PASSWORD` value from your private `.env` file; never paste it into public chats or commit it.
 
 Hermes may offer a no-account welcome option during interactive setup, but availability and limits are conditional. Check OpenCode's current model picker/docs for available free models; availability can change.
 
