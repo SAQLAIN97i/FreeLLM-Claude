@@ -30,7 +30,7 @@ cd FreeLLM-Claude
 ./scripts/setup.sh
 ```
 
-To verify later, run `./scripts/verify-runtime.sh`. To open only the CLI workspace, run `./scripts/start-shell.sh`. Optional local inference is available with `./scripts/start-ollama.sh`; it downloads the model selected by `OLLAMA_MODEL` (default `qwen2.5:3b`).
+To verify later, run `./scripts/verify-runtime.sh`. To open only the CLI workspace, run `./scripts/start-shell.sh`. Optional local inference is available with `bash scripts/start-ollama.sh`; it downloads the model selected by `OLLAMA_MODEL` (default `qwen2.5:3b`).
 
 Inside the container, provider authentication remains a separate user-authorized step:
 ```bash
