@@ -1,0 +1,45 @@
+services:
+  agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mausbot-freellm:dev
+    working_dir: /workspace
+    stdin_open: true
+    tty: true
+    init: true
+    volumes:
+      - ./workspace:/workspace
+      - hermes_home:/home/agent/.hermes
+      - opencode_config:/home/agent/.config/opencode
+      - opencode_data:/home/agent/.local/share/opencode
+    env_file:
+      - path: .env
+        required: false
+    command: ["bash"]
+    security_opt:
+      - no-new-privileges:true
+    profiles: ["shell"]
+  opencode:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mausbot-freellm:dev
+    working_dir: /workspace
+    init: true
+    volumes:
+      - ./workspace:/workspace
+      - opencode_config:/home/agent/.config/opencode
+      - opencode_data:/home/agent/.local/share/opencode
+    environment:
+      OPENCODE_PASSWORD: ${OPENCODE_PASSWORD:?Set OPENCODE_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${OPENCODE_PORT:-4096}:4096"
+    command: ["opencode", "serve", "--hostname", "0.0.0.0", "--port", "4096"]
+    security_opt:
+      - no-new-privileges:true
+    profiles: ["server"]
+volumes:
+  hermes_home:
+  opencode_config:
+  opencode_data:
