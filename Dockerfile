@@ -20,8 +20,9 @@ RUN curl -fsSL https://claude.ai/install.sh -o /tmp/claude-install.sh && bash /t
 COPY config/opencode-fcc.json /etc/opencode/fcc.json
 COPY --chown=agent:agent scripts/check.sh /tmp/mausbot-agent-check
 COPY --chown=agent:agent scripts/install-ecc.sh /tmp/mausbot-ecc-install
+COPY --chown=agent:agent scripts/test-provider-inference.sh /tmp/fcc-inference-check
 USER root
-RUN install -m 0755 /tmp/mausbot-agent-check /usr/local/bin/mausbot-agent-check && install -m 0755 /tmp/mausbot-ecc-install /usr/local/bin/mausbot-ecc-install && rm /tmp/mausbot-agent-check /tmp/mausbot-ecc-install
+RUN install -m 0755 /tmp/mausbot-agent-check /usr/local/bin/mausbot-agent-check && install -m 0755 /tmp/mausbot-ecc-install /usr/local/bin/mausbot-ecc-install && install -m 0755 /tmp/fcc-inference-check /usr/local/bin/fcc-inference-check && rm /tmp/mausbot-agent-check /tmp/mausbot-ecc-install /tmp/fcc-inference-check
 USER agent
 ENTRYPOINT ["/usr/bin/tini", "--"]
 CMD ["bash"]
