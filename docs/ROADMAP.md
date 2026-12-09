@@ -5,14 +5,14 @@
 - [x] Persistent config/data volumes
 - [x] Loopback-only OpenCode server profile and required password
 - [x] Secret-safe template and ignore rules
-- [x] CI workflow
+- [x] CI workflow\n- [x] Guided local setup and runtime verification scripts
 
 ## M1 — Runtime validation (requires a Docker host)
-- [ ] Build image on intended host
+- [ ] Build image on intended host (guided script provided)
 - [ ] Confirm Hermes and OpenCode CLIs start
 - [ ] Complete interactive Hermes provider/model setup
 - [ ] Select and test a currently available free model
-- [ ] Verify server authentication and persistence
+- [ ] Verify server authentication and persistence on the intended host
 
 ## M2 — MausBot integration (not implemented)
 - [ ] Authenticated adapter contract, task queue, status and cancellation
