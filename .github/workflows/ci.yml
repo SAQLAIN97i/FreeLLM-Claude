@@ -15,9 +15,10 @@ jobs:
       - name: Validate shell scripts and secret hygiene
         run: |
           set -euo pipefail
-          bash -n scripts/check.sh scripts/start-shell.sh scripts/start-opencode-server.sh scripts/setup.sh scripts/verify-runtime.sh
+          bash -n scripts/check.sh scripts/start-shell.sh scripts/start-opencode-server.sh scripts/setup.sh scripts/install-ecc.sh scripts/verify-runtime.sh
           test -f .env.example
           test -x scripts/setup.sh
+          test -x scripts/install-ecc.sh
           test -x scripts/verify-runtime.sh
           ! grep -R --exclude='.env.example' -E '(sk-[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{20,})' .
       - name: Validate Compose configuration
