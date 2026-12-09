@@ -18,6 +18,9 @@ services:
       FCC_API_TOKEN: ${FCC_PROXY_TOKEN:-}
       ANTHROPIC_BASE_URL: http://free-claude-code:8082
       ANTHROPIC_API_KEY: ${FCC_PROXY_TOKEN:-}
+      OPENCODE_CONFIG: /etc/opencode/fcc.json
+    volumes:
+      - ./config/opencode-fcc.json:/etc/opencode/fcc.json:ro
     command: ["bash"]
     security_opt:
       - no-new-privileges:true
@@ -40,6 +43,9 @@ services:
       FCC_API_TOKEN: ${FCC_PROXY_TOKEN:-}
       ANTHROPIC_BASE_URL: http://free-claude-code:8082
       ANTHROPIC_API_KEY: ${FCC_PROXY_TOKEN:-}
+      OPENCODE_CONFIG: /etc/opencode/fcc.json
+    volumes:
+      - ./config/opencode-fcc.json:/etc/opencode/fcc.json:ro
     ports:
       - "127.0.0.1:${OPENCODE_PORT:-4096}:4096"
     command: ["bash", "-lc", "mkdir -p /home/agent/.local/share/opencode/log /home/agent/.config/opencode && chown -R agent:agent /home/agent/.local/share/opencode /home/agent/.config/opencode && exec su -s /bin/bash agent -c 'exec /home/agent/.opencode/bin/opencode serve --hostname 0.0.0.0 --port 4096'"]
