@@ -2,6 +2,7 @@
 
 ## M0 — Bootstrap
 - [x] Docker Linux workspace and official installer steps
+- [x] Install official Claude Code CLI in the agent image
 - [x] Persistent config/data volumes
 - [x] Loopback-only password-protected OpenCode server
 - [x] Secret-safe template and ignore rules
@@ -12,7 +13,8 @@
 - [ ] Confirm setup and persistent volumes on the intended Codespace/host
 - [ ] Complete interactive Hermes provider/model setup
 - [ ] Complete interactive OpenCode provider/model setup
-- [ ] Verify real model inference with both agents
+- [ ] Complete Claude Code authentication and FCC/provider model setup
+- [ ] Verify real model inference with Hermes, OpenCode, and Claude Code
 - [ ] Verify restart persistence on the intended host
 
 ## M2 — MausBot bridge
