@@ -44,3 +44,11 @@ if [[ "$server_only" == false ]]; then
   echo "Authenticated OpenCode API and FCC provider configuration checks passed."
   echo "Use the local server at http://127.0.0.1:4096 (or your configured OPENCODE_PORT)."
 fi
+
+# Ollama is optional; validate it only when the profile has been started.
+ollama_state="$(docker compose --profile ollama ps --format '{{.Health}}' ollama 2>/dev/null || true)"
+if [[ -n "$ollama_state" ]]; then
+  [[ "$ollama_state" == "healthy" ]] || { echo "Ollama is running but not healthy: $ollama_state" >&2; docker compose --profile ollama logs --tail=80 ollama; exit 1; }
+  docker compose --profile ollama exec -T ollama ollama list
+  echo "Optional Ollama service health check passed."
+fi
