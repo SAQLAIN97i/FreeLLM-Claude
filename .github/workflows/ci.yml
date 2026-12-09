@@ -28,3 +28,21 @@ jobs:
         run: docker build --pull -t mausbot-freellm:ci .
       - name: Smoke-test installed agent CLIs
         run: docker run --rm --entrypoint /usr/local/bin/mausbot-agent-check mausbot-freellm:ci
+      - name: Start and health-check authenticated OpenCode server
+        env:
+          OPENCODE_PASSWORD: ci-only-placeholder-password
+        run: |
+          set -euo pipefail
+          cleanup() { docker compose --profile server down -v || true; }
+          trap cleanup EXIT
+          docker compose --profile server up -d
+          healthy=false
+          for _ in $(seq 1 45); do
+            state="$(docker compose --profile server ps --format '{{.Health}}' opencode 2>/dev/null || true)"
+            if [ "$state" = healthy ]; then healthy=true; break; fi
+            if [ "$state" = unhealthy ]; then docker compose --profile server logs opencode; exit 1; fi
+            sleep 2
+          done
+          if [ "$healthy" != true ]; then docker compose --profile server logs opencode; exit 1; fi
+          docker compose --profile server exec -T opencode sh -lc 'curl --fail --silent --show-error --user "opencode:$OPENCODE_PASSWORD" http://127.0.0.1:4096/api/info >/dev/null'
+          echo "Authenticated OpenCode server startup passed."
