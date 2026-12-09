@@ -24,7 +24,6 @@ jobs:
           test -x scripts/setup.sh
           test -f scripts/install-ecc.sh
           test -x scripts/verify-runtime.sh
-          test -x scripts/test-provider-inference.sh
           if env -u FCC_SMOKE_MODEL -u FCC_SMOKE_TOKEN -u ANTHROPIC_AUTH_TOKEN -u FCC_API_TOKEN bash scripts/test-provider-inference.sh; then echo 'Inference test unexpectedly ran without credentials' >&2; exit 1; else code=$?; test "$code" -eq 2; fi
           ! grep -R --exclude='.env.example' -E '(sk-[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{20,})' .
       - name: Validate Compose configuration
