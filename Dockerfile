@@ -15,6 +15,8 @@ USER agent
 WORKDIR /workspace
 RUN curl -fsSL https://hermesagent.com/install.sh -o /tmp/hermes-install.sh && bash /tmp/hermes-install.sh && rm -f /tmp/hermes-install.sh
 RUN curl -fsSL https://opencode.ai/v2/install -o /tmp/opencode-install.sh && bash /tmp/opencode-install.sh && rm -f /tmp/opencode-install.sh
+# Install Anthropic's official native Claude Code CLI (no npm global install).
+RUN curl -fsSL https://claude.ai/install.sh -o /tmp/claude-install.sh && bash /tmp/claude-install.sh && rm -f /tmp/claude-install.sh
 COPY config/opencode-fcc.json /etc/opencode/fcc.json
 COPY --chown=agent:agent scripts/check.sh /tmp/mausbot-agent-check
 COPY --chown=agent:agent scripts/install-ecc.sh /tmp/mausbot-ecc-install
