@@ -1,6 +1,16 @@
 FROM ubuntu:24.04
 ENV DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1 HOME=/home/agent PATH=/home/agent/.local/bin:/home/agent/.opencode/bin:/usr/local/bin:$PATH
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl git bash python3 python3-venv python3-pip libatomic1 ripgrep ffmpeg jq tini procps nodejs npm && rm -rf /var/lib/apt/lists/* && useradd --create-home --shell /bin/bash agent && mkdir -p /workspace /home/agent/.config && chown -R agent:agent /workspace /home/agent
+RUN set -eux; \
+    for attempt in 1 2 3 4 5; do \
+      if apt-get -o Acquire::Retries=3 update; then break; fi; \
+      if [ "$attempt" -eq 5 ]; then exit 1; fi; \
+      rm -rf /var/lib/apt/lists/*; sleep "$((attempt * 5))"; \
+    done; \
+    apt-get install -y --no-install-recommends ca-certificates curl git bash python3 python3-venv python3-pip libatomic1 ripgrep ffmpeg jq tini procps nodejs npm; \
+    rm -rf /var/lib/apt/lists/*; \
+    useradd --create-home --shell /bin/bash agent; \
+    mkdir -p /workspace /home/agent/.config; \
+    chown -R agent:agent /workspace /home/agent
 USER agent
 WORKDIR /workspace
 RUN curl -fsSL https://hermesagent.com/install.sh -o /tmp/hermes-install.sh && bash /tmp/hermes-install.sh && rm -f /tmp/hermes-install.sh
