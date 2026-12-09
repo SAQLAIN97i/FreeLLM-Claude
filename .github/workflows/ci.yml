@@ -46,3 +46,8 @@ jobs:
           if [ "$healthy" != true ]; then docker compose --profile server logs opencode; exit 1; fi
           docker compose --profile server exec -T opencode sh -lc 'curl --fail --silent --show-error --user "opencode:$OPENCODE_PASSWORD" http://127.0.0.1:4096/api/info >/dev/null'
           echo "Authenticated OpenCode server startup passed."
+
+      - name: Test MausBot bridge API
+        run: python3 integrations/mausbot/test_bridge.py
+      - name: Build MausBot bridge image
+        run: docker build -t mausbot-bridge:ci integrations/mausbot
