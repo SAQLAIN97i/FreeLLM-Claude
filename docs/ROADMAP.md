@@ -15,8 +15,8 @@
 - [ ] Complete interactive Hermes provider/model setup
 - [ ] Complete interactive OpenCode provider/model setup
 - [ ] Complete Claude Code authentication and FCC/provider model setup
-- [ ] Verify real model inference with Hermes, OpenCode, and Claude Code
-- [ ] Verify Ollama local inference on the intended host
+- [ ] Run the opt-in FCC live-inference smoke test with a real provider key/model (script added; runtime credentials required)\n- [ ] Verify real model inference with Hermes, OpenCode, and Claude Code
+- [ ] Pull and verify Ollama local inference on the intended host (startup helper now starts FCC and Ollama together)
 - [ ] Verify restart persistence on the intended host
 
 ## M2 — MausBot bridge
