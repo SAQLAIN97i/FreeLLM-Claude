@@ -13,9 +13,6 @@ services:
       - hermes_home:/home/agent/.hermes
       - opencode_config:/home/agent/.config/opencode
       - opencode_data:/home/agent/.local/share/opencode
-    env_file:
-      - path: .env
-        required: false
     command: ["bash"]
     security_opt:
       - no-new-privileges:true
