@@ -5,6 +5,16 @@
       "settings": {
         "baseURL": "http://free-claude-code:8082",
         "apiKey": "{env:ANTHROPIC_API_KEY}"
+      },
+      "models": {
+        "nvidia-nemotron-3-ultra": {
+          "name": "NVIDIA Nemotron 3 Ultra (via FCC)",
+          "modelID": "nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b",
+          "limit": {
+            "context": 200000,
+            "output": 81920
+          }
+        }
       }
     }
   }
