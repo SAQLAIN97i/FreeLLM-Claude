@@ -67,4 +67,4 @@ The integrations/mausbot directory is a design boundary only. A live adapter, Te
 - OpenCode docs: https://opencode.ai/docs/
 
 ## Status
-Bootstrap project files are being added. Runtime validation requires a real Docker host. A successful CI image build does not prove interactive provider setup, inference, or deployment on a phone/server. FreeLLM provider setup remains intentionally deferred.
+Bootstrap and CI image build are complete. CI now also smoke-tests the installed Hermes and OpenCode CLI commands inside the built image. Runtime validation still requires a real Docker host: CI does not prove interactive provider setup, model inference, persistent deployment, or operation on an Android phone. FreeLLM provider setup remains intentionally deferred.
