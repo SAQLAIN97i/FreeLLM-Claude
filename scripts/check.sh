@@ -4,7 +4,7 @@ set -euo pipefail
 echo '== OS =='
 sed -n '1,6p' /etc/os-release
 
-for cmd in bash git python3 curl hermes opencode; do
+for cmd in bash git python3 curl hermes opencode claude; do
   command -v "$cmd" >/dev/null || {
     echo "MISSING: $cmd" >&2
     exit 1
@@ -16,6 +16,9 @@ hermes --version
 
 echo '== OpenCode CLI =='
 opencode --version
+
+echo '== Claude Code CLI =='
+claude --version
 
 echo '== Supporting tools =='
 git --version
