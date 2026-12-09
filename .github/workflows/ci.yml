@@ -16,6 +16,7 @@ jobs:
         run: |
           set -euo pipefail
           bash -n scripts/check.sh scripts/start-shell.sh scripts/start-opencode-server.sh scripts/setup.sh scripts/install-ecc.sh scripts/verify-runtime.sh
+          python3 -m json.tool config/opencode-fcc.json >/dev/null
           test -f .env.example
           test -x scripts/setup.sh
           test -f scripts/install-ecc.sh
@@ -28,8 +29,10 @@ jobs:
           OPENCODE_PASSWORD=ci-only-placeholder-password FCC_PROXY_TOKEN=ci-only-placeholder-token docker compose --profile fcc config -q
       - name: Build container image
         run: docker build --pull -t mausbot-freellm:ci .
-      - name: Smoke-test installed agent CLIs
-        run: docker run --rm --entrypoint /usr/local/bin/mausbot-agent-check mausbot-freellm:ci
+      - name: Smoke-test installed agent CLIs and FCC config
+        run: |
+          docker run --rm --entrypoint /usr/local/bin/mausbot-agent-check mausbot-freellm:ci
+          docker run --rm --entrypoint bash mausbot-freellm:ci -lc 'test -r /etc/opencode/fcc.json && python3 -m json.tool /etc/opencode/fcc.json >/dev/null'
       - name: Start and health-check authenticated OpenCode server
         env:
           OPENCODE_PASSWORD: ci-only-placeholder-password
