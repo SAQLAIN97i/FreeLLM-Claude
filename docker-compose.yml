@@ -18,6 +18,8 @@ services:
       FCC_API_TOKEN: ${FCC_PROXY_TOKEN:-}
       ANTHROPIC_BASE_URL: http://free-claude-code:8082
       ANTHROPIC_API_KEY: ${FCC_PROXY_TOKEN:-}
+      ANTHROPIC_AUTH_TOKEN: ${FCC_PROXY_TOKEN:-}
+      OLLAMA_BASE_URL: http://ollama:11434
       OPENCODE_CONFIG: /etc/opencode/fcc.json
     command: ["bash"]
     security_opt:
@@ -41,6 +43,8 @@ services:
       FCC_API_TOKEN: ${FCC_PROXY_TOKEN:-}
       ANTHROPIC_BASE_URL: http://free-claude-code:8082
       ANTHROPIC_API_KEY: ${FCC_PROXY_TOKEN:-}
+      ANTHROPIC_AUTH_TOKEN: ${FCC_PROXY_TOKEN:-}
+      OLLAMA_BASE_URL: http://ollama:11434
       OPENCODE_CONFIG: /etc/opencode/fcc.json
     ports:
       - "127.0.0.1:${OPENCODE_PORT:-4096}:4096"
@@ -84,6 +88,22 @@ services:
     tmpfs:
       - /tmp
     profiles: ["fcc"]
+  ollama:
+    image: ollama/ollama:latest
+    container_name: freellm-ollama
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "127.0.0.1:${OLLAMA_PORT:-11434}:11434"
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    profiles: ["ollama"]
   mausbot-bridge:
     build:
       context: ./integrations/mausbot
@@ -108,6 +128,7 @@ services:
       - no-new-privileges:true
     profiles: ["bridge"]
 volumes:
+  ollama_data:
   fcc_data:
   mausbot_bridge_data:
   hermes_home:
