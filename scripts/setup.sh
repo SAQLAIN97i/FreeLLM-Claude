@@ -34,9 +34,11 @@ echo "Building and starting the OpenCode server..."
 docker compose --profile server up -d --build opencode
 
 echo "Waiting for OpenCode health check..."
+healthy=false
 for _ in $(seq 1 60); do
   state="$(docker compose --profile server ps --format json opencode 2>/dev/null || true)"
   if printf '%s' "$state" | grep -q '"healthy"'; then
+    healthy=true
     echo "OpenCode server is healthy at http://127.0.0.1:$(sed -n 's/^OPENCODE_PORT=//p' .env | tail -n1)"
     break
   fi
@@ -47,6 +49,11 @@ for _ in $(seq 1 60); do
   fi
   sleep 2
 done
+if [[ "$healthy" != true ]]; then
+  docker compose --profile server logs --tail=100 opencode
+  echo "OpenCode did not become healthy within 120 seconds." >&2
+  exit 1
+fi
 
 ./scripts/verify-runtime.sh --server-only
 
