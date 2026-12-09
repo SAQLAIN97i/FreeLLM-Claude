@@ -48,7 +48,7 @@ services:
       context: ./integrations/mausbot
       dockerfile: Dockerfile
     environment:
-      MAUSBOT_BRIDGE_TOKEN: ${MAUSBOT_BRIDGE_TOKEN:?Set MAUSBOT_BRIDGE_TOKEN in .env}
+      MAUSBOT_BRIDGE_TOKEN: ${MAUSBOT_BRIDGE_TOKEN:-}
       MAUSBOT_DB: /data/tasks.sqlite3
       MAUSBOT_BRIDGE_PORT: "8787"
     volumes:
