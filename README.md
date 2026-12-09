@@ -1,6 +1,6 @@
 # FreeLLM-Claude — Hermes + OpenCode workspace
 
-Independent container workspace intended to run alongside MausBot. It installs Hermes Agent and OpenCode from official upstream installers. Free/anonymous model-provider configuration is intentionally deferred.
+Independent container workspace intended to run alongside MausBot. It installs Hermes Agent and OpenCode from official upstream installers and includes the upstream Free Claude Code (FCC) proxy as a separate, pinned service for provider routing and multi-key fallback.
 
 > This repository is code, not a hosted server or free compute. A Linux host with Docker must run the agents. Model inference happens at the selected provider or a separately configured local runtime.
 
@@ -9,7 +9,7 @@ Independent container workspace intended to run alongside MausBot. It installs H
 - Non-root agent user, persistent config/data volumes, and mounted workspace.
 - OpenCode server bound to host loopback (127.0.0.1) with required password.
 - An authenticated OpenCode server health check, startup scripts, and GitHub Actions validation.
-- No provider keys or Telegram tokens committed.
+- No provider keys or Telegram tokens committed.\n- Separate FCC proxy service with API-key arrays, provider fallback support, bearer authentication, loopback-only host binding and persistent config.
 - Pinned ECC installer for compatible Hermes and OpenCode adapters.
 
 ## Requirements
@@ -20,7 +20,7 @@ Independent container workspace intended to run alongside MausBot. It installs H
 
 ## Quick start
 
-The guided setup creates private local credentials in `.env`, builds and starts OpenCode and the authenticated MausBot bridge, then installs pinned ECC minimal adapters for Hermes and OpenCode. ECC source defaults to the reviewed `v2.2.0` tag; set `ECC_REF` deliberately to change it.
+The guided setup creates private local credentials in `.env`, builds and starts OpenCode and the authenticated MausBot bridge, then installs pinned ECC minimal adapters for Hermes and OpenCode and starts the pinned Free Claude Code proxy. FCC is pinned to upstream commit `c75de5aef096828c8f7bf93b3155c9942cb279a0` and runs separately from the Ubuntu agent image.
 
 ```bash
 git clone https://github.com/SAQLAIN97i/FreeLLM-Claude.git
@@ -39,7 +39,7 @@ opencode auth login
 
 ECC adapter installation runs automatically during guided setup. It installs the minimal Hermes adapter and builds/installs the minimal OpenCode adapter. It does not silently enable hooks, configure model providers, or claim full feature parity.
 
-Choose a provider/model in each CLI. Some providers require an account, subscription, or API key; do not assume a free tier is available. The Hermes and OpenCode configuration volumes persist across container restarts. To retrieve the local OpenCode server password, read the `OPENCODE_PASSWORD` value from your private `.env` file; never paste it into public chats or commit it.
+FCC supports multiple API keys per provider and automatic key fallback when a key fails. To configure two NVIDIA NIM keys, edit the private `.env` value to `FCC_NVIDIA_NIM_API_KEYS='["YOUR_KEY_1","YOUR_KEY_2"]'`. For two OpenRouter keys use `FCC_OPENROUTER_API_KEYS='["YOUR_KEY_1","YOUR_KEY_2"]'`. These must be real keys issued by the provider; FCC does not generate API keys or grant free inference. The proxy uses a separately generated `FCC_PROXY_TOKEN` and is reachable by containers at `http://free-claude-code:8082`; the host mapping is loopback-only at `127.0.0.1:8082`. The FCC Admin UI enforces localhost-only access; do not expose it publicly. Configure provider keys through the private environment or a trusted local Admin session. The Hermes and OpenCode configuration volumes persist across container restarts. To retrieve the local OpenCode server password, read the `OPENCODE_PASSWORD` value from your private `.env` file; never paste it into public chats or commit it.
 
 Hermes may offer a no-account welcome option during interactive setup, but availability and limits are conditional. Check OpenCode's current model picker/docs for available free models; availability can change.
 
@@ -86,4 +86,4 @@ The API is available on `127.0.0.1:8787`. See [bridge API and safety boundary](i
 - OpenCode docs: https://opencode.ai/docs/
 
 ## Status
-Bootstrap and CI image build are complete. CI now also smoke-tests the installed Hermes and OpenCode CLI commands inside the built image. Runtime validation still requires a real Docker host: CI does not prove interactive provider setup, model inference, persistent deployment, or operation on an Android phone. FreeLLM provider setup remains intentionally deferred.
+Bootstrap and CI image build are complete. CI now also smoke-tests the installed Hermes and OpenCode CLI commands inside the built image. Runtime validation still requires a real Docker host: CI does not prove interactive provider setup, model inference, persistent deployment, or operation on an Android phone. FCC provides the provider-routing layer; actual provider keys, model selection, and successful inference still require user-owned provider credentials and runtime validation.
