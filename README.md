@@ -43,7 +43,9 @@ Hermes may offer a no-account welcome option during interactive setup, but avail
 Set a strong password in .env, then run:
 ```bash
 docker compose --profile server up -d --build opencode
-docker compose ps\n# Wait until the opencode service reports healthy.\ndocker compose logs -f opencode
+docker compose ps
+# Wait until the opencode service reports healthy.
+docker compose logs -f opencode
 ```
 The server maps to 127.0.0.1:4096 by default. Keep it private; use SSH forwarding or a trusted private tunnel for remote access. Do not expose the agent endpoint publicly without a reviewed authentication, TLS, firewall, and authorization design.
 
