@@ -18,7 +18,7 @@ jobs:
       - name: Validate shell scripts and secret hygiene
         run: |
           set -euo pipefail
-          bash -n scripts/check.sh scripts/start-shell.sh scripts/start-opencode-server.sh scripts/setup.sh scripts/install-ecc.sh scripts/verify-runtime.sh
+          bash -n scripts/check.sh scripts/start-shell.sh scripts/start-opencode-server.sh scripts/setup.sh scripts/install-ecc.sh scripts/verify-runtime.sh scripts/start-ollama.sh
           python3 -m json.tool config/opencode-fcc.json >/dev/null
           test -f .env.example
           test -x scripts/setup.sh
