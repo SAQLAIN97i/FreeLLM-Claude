@@ -30,6 +30,7 @@ services:
       context: .
       dockerfile: Dockerfile
     image: mausbot-freellm:dev
+    restart: unless-stopped
     working_dir: /workspace
     user: "0:0"
     init: true
@@ -59,6 +60,7 @@ services:
       - no-new-privileges:true
     profiles: ["server"]
   free-claude-code:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: Dockerfile.fcc
@@ -91,6 +93,7 @@ services:
     profiles: ["fcc"]
   ollama:
     image: ollama/ollama:latest
+    restart: unless-stopped
     container_name: freellm-ollama
     environment:
       OLLAMA_HOST: 0.0.0.0:11434
@@ -106,6 +109,7 @@ services:
       start_period: 30s
     profiles: ["ollama"]
   mausbot-bridge:
+    restart: unless-stopped
     build:
       context: ./integrations/mausbot
       dockerfile: Dockerfile
