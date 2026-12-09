@@ -30,7 +30,7 @@ try:
     code,cancel=req("/v1/tasks/"+task["id"]+"/cancel","POST",{})
     assert code==200 and cancel["cancelled"]
     code,repeated_cancel=req("/v1/tasks/"+task["id"]+"/cancel","POST",{})
-    assert code==409 and not repeated_cancel["cancelled"]
+    assert code==409 and repeated_cancel["error"]=="task missing or already running/finished"
     print("bridge API tests passed")
 finally:
     p.terminate(); p.wait(timeout=5); tmp.cleanup()
