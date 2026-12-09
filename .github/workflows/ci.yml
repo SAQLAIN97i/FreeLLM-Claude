@@ -24,7 +24,8 @@ jobs:
       - name: Validate Compose configuration
         run: |
           OPENCODE_PASSWORD=ci-only-placeholder-password docker compose --profile shell config -q
-          OPENCODE_PASSWORD=ci-only-placeholder-password docker compose --profile server config -q
+          OPENCODE_PASSWORD=ci-only-placeholder-password FCC_PROXY_TOKEN=ci-only-placeholder-token docker compose --profile server config -q
+          OPENCODE_PASSWORD=ci-only-placeholder-password FCC_PROXY_TOKEN=ci-only-placeholder-token docker compose --profile fcc config -q
       - name: Build container image
         run: docker build --pull -t mausbot-freellm:ci .
       - name: Smoke-test installed agent CLIs
@@ -48,6 +49,8 @@ jobs:
           docker compose --profile server exec -T opencode sh -lc 'curl --fail --silent --show-error --user "opencode:$OPENCODE_PASSWORD" http://127.0.0.1:4096/api/info >/dev/null'
           echo "Authenticated OpenCode server startup passed."
 
+      - name: Build Free Claude Code proxy image
+        run: docker build --build-arg FCC_COMMIT=c75de5aef096828c8f7bf93b3155c9942cb279a0 -f Dockerfile.fcc -t free-claude-code:ci .
       - name: Test MausBot bridge API
         run: python3 integrations/mausbot/test_bridge.py
       - name: Build MausBot bridge image
