@@ -28,7 +28,9 @@ try:
     code,approved=req("/v1/tasks/"+task["id"]+"/approve","POST",{"approved_by":"test"})
     assert code==200 and approved["approved"]
     code,cancel=req("/v1/tasks/"+task["id"]+"/cancel","POST",{})
-    assert code==409
+    assert code==200 and cancel["cancelled"]
+    code,repeated_cancel=req("/v1/tasks/"+task["id"]+"/cancel","POST",{})
+    assert code==409 and not repeated_cancel["cancelled"]
     print("bridge API tests passed")
 finally:
     p.terminate(); p.wait(timeout=5); tmp.cleanup()
