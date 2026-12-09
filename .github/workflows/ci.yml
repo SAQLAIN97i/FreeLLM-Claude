@@ -51,6 +51,22 @@ jobs:
 
       - name: Build Free Claude Code proxy image
         run: docker build --build-arg FCC_COMMIT=c75de5aef096828c8f7bf93b3155c9942cb279a0 -f Dockerfile.fcc -t free-claude-code:ci .
+      - name: Start and verify authenticated Free Claude Code proxy
+        run: |
+          set -euo pipefail
+          cleanup() { docker rm -f fcc-ci >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+          docker run -d --name fcc-ci -e HOST=0.0.0.0 -e PORT=8082 -e PROXY_AUTH_ENABLED=true -e ANTHROPIC_AUTH_TOKEN=ci-only-proxy-token -p 127.0.0.1:18082:8082 free-claude-code:ci
+          healthy=false
+          for _ in $(seq 1 90); do
+            if curl --fail --silent http://127.0.0.1:18082/openapi.json >/dev/null; then healthy=true; break; fi
+            if [ "$(docker inspect --format '{{.State.Status}}' fcc-ci)" = exited ]; then docker logs fcc-ci; exit 1; fi
+            sleep 2
+          done
+          if [ "$healthy" != true ]; then docker logs fcc-ci; exit 1; fi
+          status="$(curl --silent --output /dev/null --write-out '%{http_code}' -X POST http://127.0.0.1:18082/v1/messages -H 'Content-Type: application/json' -d '{}')"
+          test "$status" = 401
+          echo "FCC proxy is healthy and rejects unauthenticated generation requests."
       - name: Test MausBot bridge API
         run: python3 integrations/mausbot/test_bridge.py
       - name: Build MausBot bridge image
