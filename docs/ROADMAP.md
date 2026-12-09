@@ -25,9 +25,17 @@
 - [ ] Add running-task cancellation, per-tool policy and end-to-end integration tests
 
 ## M3 — FreeLLM routing
-- [ ] Re-verify provider availability and terms at implementation time
-- [ ] Add adapters, retries, rate limits, backoff, health checks and usage caps
-- [ ] Redact logs and keep credentials out of Git
+- [x] Add upstream Free Claude Code as a separate pinned proxy service (AGPL-3.0-only)
+- [x] Add authenticated internal API access and loopback-only host binding
+- [x] Expose JSON-array provider key configuration for multi-key fallback (NVIDIA NIM and OpenRouter)
+- [x] Persist FCC managed configuration in a named volume
+- [x] Route Hermes Anthropic-compatible requests through FCC using container environment
+- [x] Add OpenCode custom Anthropic endpoint configuration and expose the FCC default NVIDIA NIM model
+- [x] Add proxy startup/authentication checks to CI and runtime verification
+- [ ] Add two real provider API keys and verify automatic key rotation on a provider failure
+- [ ] Verify live inference and model compatibility for Hermes and OpenCode
+- [ ] Expand provider profiles, rate limits, usage caps and operational metrics
+- [x] Keep credentials in private .env and out of Git
 
 ## M4 — Deployment
 - [ ] Select and verify a persistent host
