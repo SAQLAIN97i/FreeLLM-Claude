@@ -1,1 +1,70 @@
-# FreeLLM-Claude
+# FreeLLM-Claude — Hermes + OpenCode workspace
+
+Independent container workspace intended to run alongside MausBot. It installs Hermes Agent and OpenCode from official upstream installers. Free/anonymous model-provider configuration is intentionally deferred.
+
+> This repository is code, not a hosted server or free compute. A Linux host with Docker must run the agents. Model inference happens at the selected provider or a separately configured local runtime.
+
+## Included
+- Ubuntu 24.04 container with Hermes Agent and OpenCode CLIs.
+- Non-root agent user, persistent config/data volumes, and mounted workspace.
+- OpenCode server bound to host loopback (127.0.0.1) with required password.
+- Health checks, startup scripts, and GitHub Actions validation.
+- No provider keys or Telegram tokens committed.
+
+## Requirements
+- Linux host with Docker Engine and Docker Compose plugin.
+- Internet access for installers and later provider/model access.
+- 4 GB RAM is a practical starting point for agent tools, not a promise that large local LLMs will run.
+- Free model tiers and anonymous endpoints can change, impose limits, or require accounts. No free inference endpoint is bundled.
+
+## Quick start
+```bash
+git clone https://github.com/SAQLAIN97i/FreeLLM-Claude.git
+cd FreeLLM-Claude
+cp .env.example .env
+# Set OPENCODE_PASSWORD to a long unique value.
+docker compose --profile shell build
+docker compose --profile shell run --rm agent bash
+```
+
+Inside the container:
+```bash
+mausbot-agent-check
+hermes --help
+opencode --help
+hermes setup
+```
+
+Hermes may offer a no-account welcome option during interactive setup, but availability and limits are conditional. Check OpenCode's current model picker/docs for available free models; availability can change.
+
+## OpenCode local server
+Set a strong password in .env, then run:
+```bash
+docker compose --profile server up -d --build opencode
+docker compose logs -f opencode
+```
+The server maps to 127.0.0.1:4096 by default. Keep it private; use SSH forwarding or a trusted private tunnel for remote access. Do not expose the agent endpoint publicly without a reviewed authentication, TLS, firewall, and authorization design.
+
+Stop with `docker compose --profile server down`.
+
+## Persistence
+Docker named volumes retain Hermes and OpenCode configuration/data. The workspace is mounted from ./workspace. Back up volumes before upgrades or destructive maintenance.
+
+## MausBot integration status
+The integrations/mausbot directory is a design boundary only. A live adapter, Telegram bridge, shared queue, and agent-to-agent execution are NOT implemented or tested yet.
+
+## Security
+- Never commit .env, API keys, Telegram bot tokens, passwords, session databases, or provider credentials.
+- Mount only workspace files the agents are allowed to modify.
+- Agent shell/file tools are powerful. Review commands and changes; add human approval gates for destructive/external actions.
+- Never send secrets or private repository content to anonymous/public model endpoints.
+- Docker is not a complete security boundary. Review upstream installer changes before rebuilding.
+
+## Official upstreams
+- Hermes Agent: https://github.com/NousResearch/hermes-agent
+- Hermes install docs: https://hermesagent.com/docs/getting-started/installation
+- OpenCode: https://github.com/anomalyco/opencode
+- OpenCode docs: https://opencode.ai/docs/
+
+## Status
+Bootstrap project files are being added. Runtime validation requires a real Docker host. A successful CI image build does not prove interactive provider setup, inference, or deployment on a phone/server. FreeLLM provider setup remains intentionally deferred.
