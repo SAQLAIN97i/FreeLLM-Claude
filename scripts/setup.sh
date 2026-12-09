@@ -17,7 +17,7 @@ random_secret() {
 }
 ensure_env() {
   local key="$1" value="$2"
-  if ! grep -qE "^\${key}=" .env; then
+  if ! grep -qE "^${key}=" .env; then
     printf '%s=%s\n' "$key" "$value" >> .env
     echo "Generated private $key."
   fi
