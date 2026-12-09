@@ -8,7 +8,7 @@ Independent container workspace intended to run alongside MausBot. It installs H
 - Ubuntu 24.04 container with Hermes Agent and OpenCode CLIs.
 - Non-root agent user, persistent config/data volumes, and mounted workspace.
 - OpenCode server bound to host loopback (127.0.0.1) with required password.
-- Health checks, startup scripts, and GitHub Actions validation.
+- An authenticated OpenCode server health check, startup scripts, and GitHub Actions validation.
 - No provider keys or Telegram tokens committed.
 
 ## Requirements
@@ -41,7 +41,7 @@ Hermes may offer a no-account welcome option during interactive setup, but avail
 Set a strong password in .env, then run:
 ```bash
 docker compose --profile server up -d --build opencode
-docker compose logs -f opencode
+docker compose ps\n# Wait until the opencode service reports healthy.\ndocker compose logs -f opencode
 ```
 The server maps to 127.0.0.1:4096 by default. Keep it private; use SSH forwarding or a trusted private tunnel for remote access. Do not expose the agent endpoint publicly without a reviewed authentication, TLS, firewall, and authorization design.
 
