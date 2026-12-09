@@ -3,6 +3,7 @@
 ## M0 — Bootstrap
 - [x] Docker Linux workspace and official installer steps
 - [x] Install official Claude Code CLI in the agent image
+- [x] Add optional Ollama service profile with persistent model volume
 - [x] Persistent config/data volumes
 - [x] Loopback-only password-protected OpenCode server
 - [x] Secret-safe template and ignore rules
@@ -15,6 +16,7 @@
 - [ ] Complete interactive OpenCode provider/model setup
 - [ ] Complete Claude Code authentication and FCC/provider model setup
 - [ ] Verify real model inference with Hermes, OpenCode, and Claude Code
+- [ ] Verify Ollama local inference on the intended host
 - [ ] Verify restart persistence on the intended host
 
 ## M2 — MausBot bridge
@@ -37,6 +39,7 @@
 - [ ] Add two real provider API keys and verify automatic key rotation on a provider failure
 - [ ] Verify live inference and model compatibility for Hermes and OpenCode
 - [ ] Expand provider profiles, rate limits, usage caps and operational metrics
+- [ ] Validate Claude Code compatibility against FCC and supported local provider routes
 - [x] Keep credentials in private .env and out of Git
 
 ## M4 — Deployment
